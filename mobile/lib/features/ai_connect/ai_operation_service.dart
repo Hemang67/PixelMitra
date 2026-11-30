@@ -191,6 +191,117 @@ class AiOperationService {
     throw const FormatException('Gemini returned no image data.');
   }
 
+
+  /// Removes the background from a selected image using the user's own provider.
+  /// The source image is sent directly to that provider only after explicit consent.
+  Future<File> removeBackground({
+    required File image,
+    required AiProviderId provider,
+    required bool consentGiven,
+  }) async {
+    if (!consentGiven) {
+      throw StateError('Explicit provider consent is required.');
+    }
+    final key = await _readKey(provider);
+    final bytes = await image.readAsBytes();
+    if (bytes.isEmpty || bytes.length > 20 * 1024 * 1024) {
+      throw const FormatException('Choose an image smaller than 20 MB.');
+    }
+
+    final extension = image.path.toLowerCase().split('.').last;
+    final mimeType = switch (extension) {
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      _ => 'image/jpeg',
+    };
+    final prompt = 'Remove the entire background from this image. Keep the main foreground subject unchanged, including fine edges, hair, fur, and small details. Return only the isolated subject on a fully transparent background. Do not add a shadow, new objects, text, border, or replacement background.';
+
+    List<int> outputBytes;
+    if (provider == AiProviderId.openAi) {
+      final form = FormData.fromMap({
+        'model': 'gpt-image-2.6-flare',
+        'prompt': prompt,
+        'background': 'transparent',
+        'output_format': 'png',
+        'quality': 'medium',
+        'image[]': await MultipartFile.fromFile(
+          image.path,
+          filename: 'pixelmitra-input.$extension',
+        ),
+      });
+      final response = await _dio.post<Map<String, dynamic>>(
+        'https://api.openai.com/v1/images/edits',
+        options: Options(
+          headers: {'Authorization': 'Bearer $key'},
+          contentType: 'multipart/form-data',
+        ),
+        data: form,
+      );
+      final items = response.data?['data'];
+      if (items is! List || items.isEmpty || items.first is! Map) {
+        throw const FormatException('OpenAI returned no edited image.');
+      }
+      final encoded = (items.first as Map)['b64_json'];
+      if (encoded is! String || encoded.isEmpty) {
+        throw const FormatException('OpenAI response did not contain image bytes.');
+      }
+      outputBytes = base64Decode(encoded);
+    } else {
+      final response = await _dio.post<Map<String, dynamic>>(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent',
+        queryParameters: {'key': key},
+        data: {
+          'contents': [
+            {
+              'role': 'user',
+              'parts': [
+                {'text': prompt},
+                {
+                  'inlineData': {
+                    'mimeType': mimeType,
+                    'data': base64Encode(bytes),
+                  }
+                }
+              ]
+            }
+          ],
+          'generationConfig': {
+            'responseModalities': ['TEXT', 'IMAGE']
+          }
+        },
+      );
+      final candidates = response.data?['candidates'];
+      List<int>? generated;
+      if (candidates is List) {
+        for (final candidate in candidates) {
+          if (candidate is! Map) continue;
+          final content = candidate['content'];
+          if (content is! Map || content['parts'] is! List) continue;
+          for (final part in content['parts'] as List) {
+            if (part is! Map) continue;
+            final inline = part['inlineData'];
+            if (inline is Map && inline['data'] is String) {
+              generated = base64Decode(inline['data'] as String);
+              break;
+            }
+          }
+          if (generated != null) break;
+        }
+      }
+      if (generated == null || generated.isEmpty) {
+        throw const FormatException('Gemini returned no edited image.');
+      }
+      outputBytes = generated;
+    }
+
+    final directory = await getApplicationDocumentsDirectory();
+    final output = File(
+      '\${directory.path}/pixelmitra-background-removed-\${DateTime.now().microsecondsSinceEpoch}.png',
+    );
+    await output.writeAsBytes(outputBytes, flush: true);
+    return output;
+  }
+
   Future<String> _readKey(AiProviderId provider) async {
     final key = provider == AiProviderId.openAi
         ? await _keys.readOpenAi()
