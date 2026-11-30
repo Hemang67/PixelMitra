@@ -84,7 +84,7 @@ class _BackgroundRemovalScreenState extends State<BackgroundRemovalScreen> {
           _status = 'Background removal complete. PNG saved on this device.';
         });
       }
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() {
           _status =
