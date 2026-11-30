@@ -296,7 +296,7 @@ class AiOperationService {
 
     final directory = await getApplicationDocumentsDirectory();
     final output = File(
-      '\${directory.path}/pixelmitra-background-removed-\${DateTime.now().microsecondsSinceEpoch}.png',
+      '${directory.path}/pixelmitra-background-removed-${DateTime.now().microsecondsSinceEpoch}.png',
     );
     await output.writeAsBytes(outputBytes, flush: true);
     return output;
