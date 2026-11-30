@@ -95,7 +95,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
       image.dispose();
       if (data == null) throw StateError('Could not encode design');
       final directory = await getApplicationDocumentsDirectory();
-      final file = File('\${directory.path}/pixelmitra-template-\${DateTime.now().millisecondsSinceEpoch}.png');
+      final file = File('${directory.path}/pixelmitra-template-${DateTime.now().millisecondsSinceEpoch}.png');
       await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
       await Share.shareXFiles([XFile(file.path)], text: 'Designed with PixelMitra');
       if (mounted) setState(() => _status = 'PNG exported. Your design is saved on this device.');
@@ -130,7 +130,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
           onSelectionChanged: (values) => _changeKind(values.first),
         ),
         const SizedBox(height: 16),
-        Text('Choose a \${_kind == TemplateKind.business ? 'business' : 'festival'} design',
+        Text('Choose a ${_kind == TemplateKind.business ? 'business' : 'festival'} design',
           style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 10),
         SizedBox(
