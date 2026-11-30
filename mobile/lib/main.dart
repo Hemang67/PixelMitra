@@ -4,8 +4,10 @@
 import 'package:flutter/material.dart';
 import 'features/ai_connect/connect_screen.dart';
 import 'features/ai_connect/ai_studio_screen.dart';
+import 'features/ai_connect/background_removal_screen.dart';
 import 'features/video_editor/video_editor_screen.dart';
 import 'features/photo_editor/photo_editor_screen.dart';
+import 'features/templates/templates_screen.dart';
 import 'features/updates/update_screen.dart';
 
 void main() {
@@ -50,7 +52,9 @@ class HomeScreen extends StatelessWidget {
       _FeatureCard(icon: Icons.photo_camera_back_outlined, title: 'Photo Editor', subtitle: 'Pick, rotate, adjust brightness and share offline.', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PhotoEditorScreen()))),
       _FeatureCard(icon: Icons.auto_awesome, title: 'AI Connect', subtitle: 'Use your own OpenAI and Gemini API keys.', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ConnectScreen()))),
       _FeatureCard(icon: Icons.auto_awesome_motion, title: 'AI Studio', subtitle: 'Generate creative prompts with OpenAI or Gemini.', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiStudioScreen()))),
-      _FeatureCard(icon: Icons.movie_outlined, title: 'Video Studio', subtitle: 'Preview videos and select trim ranges offline.', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VideoEditorScreen()))),
+      _FeatureCard(icon: Icons.storefront_outlined, title: 'Business & Festival Templates', subtitle: 'Create and export editable promotional and festival designs.', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TemplatesScreen()))),
+      _FeatureCard(icon: Icons.layers_clear_outlined, title: 'Background Remover', subtitle: 'Remove photo backgrounds using your own AI provider.', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BackgroundRemovalScreen()))),
+      _FeatureCard(icon: Icons.movie_outlined, title: 'Video Studio', subtitle: 'Trim and export videos offline.', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VideoEditorScreen()))),
       const SizedBox(height: 16),
       const Text('Your media stays on your device unless you explicitly choose to share it with an AI provider.', style: TextStyle(fontSize: 12)),
     ]),
