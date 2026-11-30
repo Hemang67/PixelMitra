@@ -130,7 +130,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
           onSelectionChanged: (values) => _changeKind(values.first),
         ),
         const SizedBox(height: 16),
-        Text('Choose a ${_kind == TemplateKind.business ? 'business' : 'festival'} design',
+        Text('Choose a ${_kind == TemplateKind.business ? "business" : "festival"} design',
           style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 10),
         SizedBox(
@@ -138,7 +138,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: _presets.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            separatorBuilder: (context, index) => const SizedBox(width: 10),
             itemBuilder: (context, index) {
               final preset = _presets[index];
               return InkWell(
